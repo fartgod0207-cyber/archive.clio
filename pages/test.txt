@@ -1,10 +1,1 @@
-Verifying if user has read Rohan x Kira Fan Fiction...
-
-Detection: True
-
-Locating user...
-Found user at Philippines, Calabarzon, Batangas, Ayao-Iyao, Solis Compound.
-
-Requesting Missile...
-
-Click 2 for results.
+Test to see if redirection works.
