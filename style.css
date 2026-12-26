@@ -1,0 +1,28 @@
+:root { color-scheme: dark; --bg: #0a0612; --fg: #dccdf5; --accent: #a888e8; --dim: #6f5a99; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: var(--fg);
+  font: 22px/1.35 VT323, ui-monospace, monospace;
+  background: radial-gradient(ellipse at center, #160d26 0%, var(--bg) 75%) fixed;
+  text-shadow: 0 0 6px rgba(168, 136, 232, .7);
+}
+/* scanlines */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .35) 2px 4px);
+}
+#screen { padding: 24px max(16px, 4vw); }
+#output > * { white-space: pre-wrap; overflow-wrap: anywhere; }
+.banner {
+  margin: 0 0 1em; color: var(--accent); line-height: 1.15;
+  font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font-size: clamp(10px, 3vw, 18px);
+}
+#output > .banner { white-space: pre; }
+.heading { width: fit-content; margin: 1em 0; padding: 0 .4em; background: var(--accent); color: var(--bg); text-shadow: none; }
+.item { display: block; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; text-align: left; cursor: pointer; }
+.item:hover, .item:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; outline: none; }
+.dim { color: var(--dim); margin-top: 1em; }
+.echo { color: var(--accent); margin-top: 1em; }
+#prompt { display: flex; gap: .5em; margin-top: 1em; color: var(--accent); }
+#input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: none; color: var(--fg); font: inherit; text-shadow: inherit; caret-color: var(--fg); caret-shape: block; }
