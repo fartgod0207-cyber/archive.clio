@@ -37,7 +37,11 @@ impl Game {
 
     fn step(&mut self) {
         self.dir = self.next;
-        let head = (self.body[0].0 + self.dir.0, self.body[0].1 + self.dir.1);
+        // rem_euclid wraps around: leaving one side brings you in on the other
+        let head = (
+            (self.body[0].0 + self.dir.0).rem_euclid(W),
+            (self.body[0].1 + self.dir.1).rem_euclid(H),
+        );
         let eats = head == self.food;
         if !eats {
             self.body.pop();
