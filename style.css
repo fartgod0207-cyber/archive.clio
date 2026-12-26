@@ -69,12 +69,49 @@ body { text-shadow: 0 0 2px currentColor, 0 0 10px rgba(168, 136, 232, .8); }
 #screen { filter: blur(.4px); padding: 40px max(32px, 5vw); }
 .heading { box-shadow: 0 0 14px var(--accent); }
 
-/* rounded CRT screen with a black frame */
-html::after {
-  inset: 12px;
-  border-radius: 48px / 36px;
-  box-shadow:
-    0 0 0 100px #000,
-    inset 0 0 90px rgba(0, 0, 0, .8),
-    inset 0 0 20px rgba(168, 136, 232, .25);
-}
+<script>
+(() => {
+  const BEND = 0.05; // curve strength: 0 is flat
+  const screen = document.getElementById('screen');
+  const tube = document.createElement('div');
+  tube.id = 'tube';
+  screen.before(tube);
+  tube.append(screen);
+  tube.insertAdjacentHTML('afterend',
+    '<svg width="0" height="0" style="position:absolute">' +
+    '<filter id="bulge" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">' +
+    '<feImage result="map" x="0" y="0" preserveAspectRatio="none"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>' +
+    '</filter></svg>');
+  const filter = document.getElementById('bulge');
+  const [image, warp] = filter.children;
+
+  function bend() {
+    const w = tube.clientWidth, h = tube.clientHeight, big = Math.max(w, h), n = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d'), map = g.createImageData(n, n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const u = x / (n - 1) * 2 - 1, v = y / (n - 1) * 2 - 1, r = u * u + v * v;
+      map.data.set([255 * (0.5 + u * r * w / big / 4), 255 * (0.5 + v * r * h / big / 4), 128, 255], (y * n + x) * 4);
+    }
+    g.putImageData(map, 0, 0);
+    for (const el of [filter, image]) { el.setAttribute('width', w); el.setAttribute('height', h); }
+    image.setAttribute('href', c.toDataURL());
+    warp.setAttribute('scale', 2 * BEND * big);
+    tube.style.filter = 'url(#bulge)';
+  }
+  addEventListener('resize', bend);
+  bend();
+
+  // send clicks to what is visibly under the pointer, not its flat position
+  addEventListener('click', e => {
+    if (!e.isTrusted) return;
+    const u = e.clientX / tube.clientWidth * 2 - 1, v = e.clientY / tube.clientHeight * 2 - 1;
+    const k = BEND * (u * u + v * v);
+    const hit = document.elementFromPoint(e.clientX + k * u * tube.clientWidth / 2,
+                                          e.clientY + k * v * tube.clientHeight / 2);
+    if (hit && hit !== e.target && hit.dataset.cmd) { e.stopPropagation(); hit.click(); }
+  }, true);
+})();
+</script>
