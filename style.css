@@ -1,17 +1,17 @@
 :root { color-scheme: dark; --bg: #0a0612; --fg: #dccdf5; --accent: #a888e8; --dim: #6f5a99; }
-html { background: var(--bg); }
+
+html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
 body {
-  margin: 0; min-height: 100vh; color: var(--fg);
+  color: var(--fg);
   font: 22px/1.35 VT323, ui-monospace, monospace;
-  background: radial-gradient(ellipse at center, #160d26 0%, var(--bg) 75%) fixed;
-  text-shadow: 0 0 6px rgba(168, 136, 232, .7);
+  text-shadow: 0 0 6px rgba(168, 136, 232, .6);
 }
-/* scanlines */
-body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .35) 2px 4px);
-}
-#screen { padding: 24px max(16px, 4vw); }
+
+/* curved screen */
+#tube { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #1c1030, #0a0612 75%); }
+#screen { box-sizing: border-box; height: 100%; overflow-y: auto; padding: 6vh 7vw; }
+
+/* text */
 #output > * { white-space: pre-wrap; overflow-wrap: anywhere; }
 .banner {
   margin: 0 0 1em; color: var(--accent); line-height: 1.15;
@@ -19,115 +19,41 @@ body::after {
   font-size: clamp(10px, 3vw, 18px);
 }
 #output > .banner { white-space: pre; }
-.heading { width: fit-content; margin: 1em 0; padding: 0 .4em; background: var(--accent); color: var(--bg); text-shadow: none; }
+.heading { width: fit-content; margin: 1em 0; padding: 0 .4em; background: var(--accent); color: var(--bg); text-shadow: none; box-shadow: 0 0 14px var(--accent); }
 .item { display: block; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; text-align: left; cursor: pointer; }
 .item:hover, .item:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; outline: none; }
 .dim { color: var(--dim); margin-top: 1em; }
 .echo { color: var(--accent); margin-top: 1em; }
 #prompt { display: flex; gap: .5em; margin-top: 1em; color: var(--accent); }
 #input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: none; color: var(--fg); font: inherit; text-shadow: inherit; caret-color: var(--fg); caret-shape: block; }
+::selection { background: var(--accent); color: var(--bg); text-shadow: none; }
 
-::selection {
-  background: var(--accent);
-  color: var(--bg);
-  text-shadow: none;
+/* pixel grid */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 3px),
+    repeating-linear-gradient(90deg, transparent 0 2px, rgba(0,0,0,.35) 2px 3px);
 }
 
+/* rolling VHS band */
 body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 25vh;
-  pointer-events: none;
-  z-index: 1;
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 25vh;
+  pointer-events: none; z-index: 1;
   background: linear-gradient(transparent, rgba(168, 136, 232, .08), transparent);
   animation: roll 7s linear infinite;
 }
-
 @keyframes roll {
   from { transform: translateY(-100%); }
   to { transform: translateY(100vh); }
 }
-
 @media (prefers-reduced-motion: reduce) {
   body::before { display: none; }
 }
 
+/* vignette */
 html::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
   background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .75) 100%);
-}
-
-/* text glow and slight blur */
-body { text-shadow: 0 0 2px currentColor, 0 0 10px rgba(168, 136, 232, .8); }
-#screen { filter: blur(.4px); padding: 40px max(32px, 5vw); }
-.heading { box-shadow: 0 0 14px var(--accent); }
-
-<script>
-(() => {
-  const BEND = 0.05; // curve strength: 0 is flat
-  const screen = document.getElementById('screen');
-  const tube = document.createElement('div');
-  tube.id = 'tube';
-  screen.before(tube);
-  tube.append(screen);
-  tube.insertAdjacentHTML('afterend',
-    '<svg width="0" height="0" style="position:absolute">' +
-    '<filter id="bulge" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">' +
-    '<feImage result="map" x="0" y="0" preserveAspectRatio="none"/>' +
-    '<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>' +
-    '</filter></svg>');
-  const filter = document.getElementById('bulge');
-  const [image, warp] = filter.children;
-
-  function bend() {
-    const w = tube.clientWidth, h = tube.clientHeight, big = Math.max(w, h), n = 256;
-    const c = document.createElement('canvas');
-    c.width = c.height = n;
-    const g = c.getContext('2d'), map = g.createImageData(n, n);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const u = x / (n - 1) * 2 - 1, v = y / (n - 1) * 2 - 1, r = u * u + v * v;
-      map.data.set([255 * (0.5 + u * r * w / big / 4), 255 * (0.5 + v * r * h / big / 4), 128, 255], (y * n + x) * 4);
-    }
-    g.putImageData(map, 0, 0);
-    for (const el of [filter, image]) { el.setAttribute('width', w); el.setAttribute('height', h); }
-    image.setAttribute('href', c.toDataURL());
-    warp.setAttribute('scale', 2 * BEND * big);
-    tube.style.filter = 'url(#bulge)';
-  }
-  addEventListener('resize', bend);
-  bend();
-
-  // send clicks to what is visibly under the pointer, not its flat position
-  addEventListener('click', e => {
-    if (!e.isTrusted) return;
-    const u = e.clientX / tube.clientWidth * 2 - 1, v = e.clientY / tube.clientHeight * 2 - 1;
-    const k = BEND * (u * u + v * v);
-    const hit = document.elementFromPoint(e.clientX + k * u * tube.clientWidth / 2,
-                                          e.clientY + k * v * tube.clientHeight / 2);
-    if (hit && hit !== e.target && hit.dataset.cmd) { e.stopPropagation(); hit.click(); }
-  }, true);
-})();
-</script>
-
-html, body { height: 100%; min-height: 0; overflow: hidden; background: #000; }
-#tube { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #1c1030, #0a0612 75%); }
-#screen { box-sizing: border-box; height: 100%; overflow-y: auto; padding: 6vh 7vw; }
-html::after { content: ""; position: fixed; pointer-events: none; z-index: 2; inset: 0; border-radius: 0; box-shadow: inset 0 0 90px rgba(0,0,0,.8); }
-
-/* no blur, so edges stay hard */
-#screen { filter: none; }
-body { text-shadow: 0 0 6px rgba(168, 136, 232, .6); }
-
-/* pixel grid: horizontal and vertical lines */
-body::after {
-  background:
-    repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 3px),
-    repeating-linear-gradient(90deg, transparent 0 2px, rgba(0,0,0,.35) 2px 3px);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, .8);
 }
