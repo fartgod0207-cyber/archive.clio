@@ -32,3 +32,25 @@ body::after {
   color: var(--bg);
   text-shadow: none;
 }
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 25vh;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(transparent, rgba(168, 136, 232, .08), transparent);
+  animation: roll 7s linear infinite;
+}
+
+@keyframes roll {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { display: none; }
+}
