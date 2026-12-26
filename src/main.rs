@@ -1,4 +1,5 @@
 mod pages;
+mod snake;
 
 use pages::PAGES;
 use wasm_bindgen::{prelude::*, JsCast};
@@ -41,7 +42,15 @@ fn home() {
         let item = print("button", "item", &format!("[{n}] {title}"));
         item.set_attribute("data-cmd", &n).unwrap();
     }
+    // Snake takes the number after the last page
+    let game = print("button", "item", &format!("[{}] SNAKE", PAGES.len() + 1));
+    game.set_attribute("data-cmd", "snake").unwrap();
     line("dim", "type a number, or 'help'");
+}
+
+fn play_snake() {
+    snake::start(print("pre", "game live", ""));
+    print("button", "item", "[ QUIT ]").set_attribute("data-cmd", "home").unwrap();
 }
 
 fn run(input: &str) {
@@ -49,6 +58,8 @@ fn run(input: &str) {
     match cmd.as_str() {
         "" => {}
         "home" | "back" | "ls" | "clear" => home(),
+        "snake" => play_snake(),
+        c if c == (PAGES.len() + 1).to_string() => play_snake(),
         "help" => {
             line("echo", "> help");
             line("text", "1, 2, ...   open a page");
@@ -117,7 +128,9 @@ fn main() {
         if let Some(cmd) = target.and_then(|t| t.get_attribute("data-cmd")) {
             run(&cmd);
         }
-        let _ = field.focus();
+        if !snake::running() {
+            let _ = field.focus();
+        }
     });
     document()
         .add_event_listener_with_callback("click", on_click.as_ref().unchecked_ref())
