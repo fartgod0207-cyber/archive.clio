@@ -7,7 +7,7 @@ edition = "2021"
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = [
   "Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "Node",
-  "Event", "EventTarget", "KeyboardEvent", "MouseEvent",
+  "Event", "EventTarget", "KeyboardEvent", "MouseEvent", "PointerEvent", "DomTokenList",
 ] }
 
 [profile.release]
