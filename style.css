@@ -72,3 +72,8 @@ html::after {
   #screen:has(.live) .game { width: fit-content; margin: 12vh auto 1em; }
   #screen:has(.live) .game ~ .item { margin: 0 auto; }
 }
+
+/* no scroll, bounce or stretch */
+html, body, #screen { overscroll-behavior: none; }
+html:has(.live), html:has(.live) * { touch-action: none; }
+html:has(.live) #screen { overflow: hidden; }
