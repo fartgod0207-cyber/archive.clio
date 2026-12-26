@@ -1,0 +1,7 @@
+Missile cancellation failed.
+
+Reducing to 24 hours...
+
+Success!
+
+You have 24 hours to live.
