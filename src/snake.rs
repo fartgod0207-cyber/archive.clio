@@ -46,7 +46,7 @@ impl Game {
         if !eats {
             self.body.pop();
         }
-        if head.0 < 0 || head.0 >= W || head.1 < 0 || head.1 >= H || self.body.contains(&head) {
+        if self.body.contains(&head) {
             self.over = true;
             return;
         }
